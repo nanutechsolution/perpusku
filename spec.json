@@ -1,0 +1,424 @@
+{
+  "about": {
+    "description": "PerpusKu adalah aplikasi perpustakaan skala sekolah/komunitas: katalog buku per kategori dan rak, keanggotaan, serta sirkulasi pinjam-kembali dengan batas 7 hari dan denda keterlambatan otomatis Rp1.000 per hari.",
+    "background": "Perpustakaan kecil sering mencatat peminjaman di buku tulis sehingga stok di rak tidak akurat dan denda keterlambatan dihitung manual dari ingatan. PerpusKu mengotomatiskan keduanya: stok berkurang saat buku keluar dan bertambah saat kembali, jatuh tempo selalu 7 hari sejak pinjam, dan denda terhitung pasti oleh sistem di bagian Kelola Sirkulasi maupun laporan keterlambatan.",
+    "target": "Perpustakaan sekolah, perpustakaan desa/komunitas, dan pojok baca yang dikelola guru atau relawan.",
+    "features": [
+      "Katalog buku dengan kategori, pengarang, penerbit, tahun terbit, stok eksemplar, dan kode rak.",
+      "Keanggotaan siswa, guru, dan umum beserta kontaknya.",
+      "Peminjaman satu form dengan batas otomatis 7 hari; buku habis stok tidak dapat dipinjamkan.",
+      "Pengembalian satu klik dengan perhitungan denda keterlambatan otomatis Rp1.000/hari dan stok buku pulih otomatis.",
+      "Penanda visual keterlambatan pada dashboard, daftar sirkulasi, dan laporan khusus terlambat.",
+      "Statistik: buku terlaris dari catatan sirkulasi dan total denda terkumpul dari pengembalian selesai."
+    ],
+    "workflows": [
+      [
+        "Meminjamkan buku",
+        "Buka menu Pinjam Buku, pilih buku yang masih ada stoknya dan anggota, lalu klik Catat Peminjaman. Jatuh tempo tampil pada pesan berhasil dan daftar sirkulasi."
+      ],
+      [
+        "Menerima pengembalian",
+        "Buka menu Kelola Sirkulasi, klik Terima Kembali pada baris buku. Sistem menampilkan denda bila terlambat atau keterangan tepat waktu, dan stok buku bertambah."
+      ],
+      [
+        "Menagih buku terlambat",
+        "Buka Laporan: daftar buku yang melewati jatuh tempo beserta perkiraan denda hari ini siap dicetak untuk ditindaklanjuti."
+      ]
+    ],
+    "limitations": "Masa pinjam tetap 7 hari dan tarif denda tetap Rp1.000/hari untuk semua jenis anggota pada versi ini; penyesuaian per golongan anggota dapat dilakukan pengembang. Perpanjangan masa pinjam (renewal) belum tersedia."
+  },
+  "app": {
+    "name": "PerpusKu",
+    "tagline": "Perpustakaan: katalog buku, anggota, pinjam & denda otomatis",
+    "accent": "#9a3412",
+    "accent2": "#6b230b",
+    "roles": {
+      "admin": "Pustakawan / Admin",
+      "petugas": "Petugas"
+    }
+  },
+  "users": [
+    {
+      "username": "admin",
+      "password": "admin123",
+      "name": "Pustakawan Utama",
+      "role": "admin"
+    },
+    {
+      "username": "staff",
+      "password": "staff123",
+      "name": "Rudi Petugas",
+      "role": "petugas"
+    }
+  ],
+  "menu_extra": [
+    {
+      "key": "pinjam",
+      "label": "Pinjam Buku",
+      "url": "?r=custom&c=pinjam"
+    },
+    {
+      "key": "kelola",
+      "label": "Kelola Sirkulasi",
+      "url": "?r=custom&c=kelola"
+    }
+  ],
+  "entities": {
+    "kategori_buku": {
+      "label": "Kategori Buku",
+      "singular": "Kategori",
+      "table": "kategori_buku",
+      "desc": "Klasifikasi koleksi perpustakaan.",
+      "search": [
+        "nama"
+      ],
+      "columns": [
+        "nama",
+        "keterangan"
+      ],
+      "fields": [
+        {
+          "name": "nama",
+          "label": "Nama Kategori",
+          "type": "text",
+          "required": true
+        },
+        {
+          "name": "keterangan",
+          "label": "Keterangan",
+          "type": "text"
+        }
+      ]
+    },
+    "buku": {
+      "label": "Buku",
+      "singular": "Buku",
+      "table": "buku",
+      "desc": "Koleksi buku beserta stok eksemplar di rak.",
+      "search": [
+        "judul",
+        "pengarang"
+      ],
+      "columns": [
+        "judul",
+        "pengarang",
+        "kategori_id",
+        "stok",
+        "rak"
+      ],
+      "fields": [
+        {
+          "name": "judul",
+          "label": "Judul Buku",
+          "type": "text",
+          "required": true
+        },
+        {
+          "name": "pengarang",
+          "label": "Pengarang",
+          "type": "text"
+        },
+        {
+          "name": "penerbit",
+          "label": "Penerbit",
+          "type": "text"
+        },
+        {
+          "name": "tahun",
+          "label": "Tahun Terbit",
+          "type": "number"
+        },
+        {
+          "name": "kategori_id",
+          "label": "Kategori",
+          "type": "ref",
+          "ref": "kategori_buku",
+          "ref_label": "nama",
+          "required": true
+        },
+        {
+          "name": "stok",
+          "label": "Stok Eksemplar",
+          "type": "number",
+          "required": true
+        },
+        {
+          "name": "rak",
+          "label": "Kode Rak",
+          "type": "text"
+        }
+      ]
+    },
+    "anggota": {
+      "label": "Anggota",
+      "singular": "Anggota",
+      "table": "anggota",
+      "desc": "Pengunjung terdaftar peminjam buku.",
+      "search": [
+        "nama"
+      ],
+      "columns": [
+        "nama",
+        "jenis",
+        "telepon",
+        "alamat"
+      ],
+      "fields": [
+        {
+          "name": "nama",
+          "label": "Nama Anggota",
+          "type": "text",
+          "required": true
+        },
+        {
+          "name": "jenis",
+          "label": "Jenis Anggota",
+          "type": "options",
+          "options": [
+            [
+              "Siswa",
+              "Siswa"
+            ],
+            [
+              "Guru",
+              "Guru"
+            ],
+            [
+              "Umum",
+              "Umum"
+            ]
+          ],
+          "default": "Siswa",
+          "required": true
+        },
+        {
+          "name": "telepon",
+          "label": "No. Telepon",
+          "type": "text"
+        },
+        {
+          "name": "alamat",
+          "label": "Alamat",
+          "type": "textarea"
+        }
+      ]
+    },
+    "peminjaman": {
+      "label": "Peminjaman",
+      "singular": "Peminjaman",
+      "table": "peminjaman",
+      "desc": "Arsip sirkulasi buku: pinjam, jatuh tempo, kembali, dan denda.",
+      "search": [
+        "status"
+      ],
+      "columns": [
+        "buku_id",
+        "anggota_id",
+        "tanggal_pinjam",
+        "jatuh_tempo",
+        "denda",
+        "status"
+      ],
+      "fields": [
+        {
+          "name": "buku_id",
+          "label": "Buku",
+          "type": "ref",
+          "ref": "buku",
+          "ref_label": "judul",
+          "required": true
+        },
+        {
+          "name": "anggota_id",
+          "label": "Anggota",
+          "type": "ref",
+          "ref": "anggota",
+          "ref_label": "nama",
+          "required": true
+        },
+        {
+          "name": "tanggal_pinjam",
+          "label": "Tanggal Pinjam",
+          "type": "date",
+          "required": true
+        },
+        {
+          "name": "jatuh_tempo",
+          "label": "Jatuh Tempo",
+          "type": "date",
+          "required": true
+        },
+        {
+          "name": "tanggal_kembali",
+          "label": "Tanggal Kembali",
+          "type": "date"
+        },
+        {
+          "name": "denda",
+          "label": "Denda (Rp)",
+          "type": "money",
+          "default": 0
+        },
+        {
+          "name": "status",
+          "label": "Status",
+          "type": "options",
+          "options": [
+            [
+              "Dipinjam",
+              "Dipinjam"
+            ],
+            [
+              "Kembali",
+              "Kembali"
+            ]
+          ],
+          "default": "Dipinjam",
+          "required": true
+        }
+      ]
+    }
+  },
+  "seed": {
+    "kategori_buku": [
+      {
+        "nama": "Fiksi",
+        "keterangan": "Novel dan cerita"
+      },
+      {
+        "nama": "Nonfiksi Anak",
+        "keterangan": "Pengetahuan anak"
+      },
+      {
+        "nama": "Pelajaran",
+        "keterangan": "Buku pegangan sekolah"
+      },
+      {
+        "nama": "Sejarah",
+        "keterangan": "Buku sejarah dan biografi"
+      }
+    ],
+    "buku": [
+      {
+        "judul": "Laskar Pelangi",
+        "pengarang": "Andrea Hirata",
+        "penerbit": "Bentang Pustaka",
+        "tahun": 2005,
+        "kategori_id": 1,
+        "stok": 3,
+        "rak": "F-01"
+      },
+      {
+        "judul": "Bumi Manusia",
+        "pengarang": "Pramoedya Ananta Toer",
+        "penerbit": "Hasta Mitra",
+        "tahun": 1980,
+        "kategori_id": 1,
+        "stok": 2,
+        "rak": "F-02"
+      },
+      {
+        "judul": "Ensiklopedia Anak Indonesia",
+        "pengarang": "Tim Edukasi",
+        "penerbit": "Cipta Ceria",
+        "tahun": 2021,
+        "kategori_id": 2,
+        "stok": 5,
+        "rak": "A-01"
+      },
+      {
+        "judul": "Matematika Kelas 5",
+        "pengarang": "Kemendikbud",
+        "penerbit": "Pusat Kurikulum",
+        "tahun": 2022,
+        "kategori_id": 3,
+        "stok": 8,
+        "rak": "P-05"
+      },
+      {
+        "judul": "Sejarah Nusantara",
+        "pengarang": "Slamet Muljana",
+        "penerbit": "Pustaka Agung",
+        "tahun": 2019,
+        "kategori_id": 4,
+        "stok": 4,
+        "rak": "S-01"
+      },
+      {
+        "judul": "Dongeng Sebelum Tidur",
+        "pengarang": "Rina Kartika",
+        "penerbit": "Cipta Ceria",
+        "tahun": 2020,
+        "kategori_id": 2,
+        "stok": 1,
+        "rak": "A-02"
+      }
+    ],
+    "anggota": [
+      {
+        "nama": "Nabila Zahra",
+        "jenis": "Siswa",
+        "telepon": "081230001001",
+        "alamat": "Jl. Sekolah No. 5"
+      },
+      {
+        "nama": "Galih Permana",
+        "jenis": "Siswa",
+        "telepon": "081230001002",
+        "alamat": "Jl. Kenanga No. 11"
+      },
+      {
+        "nama": "Bu Hartini",
+        "jenis": "Guru",
+        "telepon": "081230001003",
+        "alamat": "Jl. Melati No. 3"
+      },
+      {
+        "nama": "Pak Darmawan",
+        "jenis": "Umum",
+        "telepon": "081230001004",
+        "alamat": "Jl. Flamboyan No. 8"
+      }
+    ],
+    "peminjaman": [
+      {
+        "buku_id": 1,
+        "anggota_id": 1,
+        "tanggal_pinjam": "2026-12-01",
+        "jatuh_tempo": "2026-12-08",
+        "status": "Dipinjam"
+      },
+      {
+        "buku_id": 3,
+        "anggota_id": 2,
+        "tanggal_pinjam": "2026-12-11",
+        "jatuh_tempo": "2026-12-18",
+        "status": "Dipinjam"
+      },
+      {
+        "buku_id": 2,
+        "anggota_id": 3,
+        "tanggal_pinjam": "2026-11-20",
+        "jatuh_tempo": "2026-11-27",
+        "tanggal_kembali": "2026-11-30",
+        "denda": 3000,
+        "status": "Kembali"
+      }
+    ]
+  },
+  "test_config": {
+    "app_name": "PerpusKu",
+    "entity": {
+      "key": "buku",
+      "text_field": "judul",
+      "create_fields": {
+        "pengarang": "Penulis Uji",
+        "penerbit": "Penerbit Uji",
+        "tahun": "2026",
+        "kategori_id": "1",
+        "stok": "5",
+        "rak": "X-99"
+      }
+    }
+  }
+}

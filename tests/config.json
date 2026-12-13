@@ -1,0 +1,15 @@
+{
+  "app_name": "PerpusKu",
+  "entity": {
+    "key": "buku",
+    "text_field": "judul",
+    "create_fields": {
+      "pengarang": "Penulis Uji",
+      "penerbit": "Penerbit Uji",
+      "tahun": "2026",
+      "kategori_id": "1",
+      "stok": "5",
+      "rak": "X-99"
+    }
+  }
+}
